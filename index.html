@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار إلكتروني — تخصص رياضيات | مسابقة معلم مساعد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3F1EC;
+    --surface:#FFFFFF;
+    --ink:#1F2937;
+    --ink-dim:#6B7280;
+    --ink-faint:#9CA3AF;
+    --line: rgba(31,41,55,0.10);
+    --line-strong: rgba(31,41,55,0.18);
+
+    --math:#2563EB; --math-shade:#1D4ED8; --math-tint:#EAF0FE;
+    --gk:#B45309; --gk-shade:#92400E; --gk-tint:#FCF1E3;
+    --cs:#0F766E; --cs-shade:#0B5F58; --cs-tint:#E4F5F3;
+    --edu:#9333EA; --edu-shade:#7B21C9; --edu-tint:#F4EAFD;
+    --ar:#BE123C; --ar-shade:#9F1239; --ar-tint:#FCE9EE;
+
+    --mint:#16A34A; --mint-shade:#15803D;
+    --coral:#DC2626; --coral-shade:#B91C1C;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'IBM Plex Sans Arabic', sans-serif; line-height:1.8;
+  }
+  .wrap{max-width:840px; margin:0 auto; padding:0 22px;}
+  h1,h2,h3{font-family:'Baloo Bhaijaan 2', sans-serif; font-weight:700;}
+
+  header.hero{padding:56px 0 30px; text-align:center;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-family:'IBM Plex Mono', monospace;
+    font-size:12px; letter-spacing:1.2px; color:var(--ink-dim); text-transform:uppercase;
+    background:var(--surface); border:1px solid var(--line-strong); padding:7px 15px; border-radius:999px;
+    box-shadow:0 3px 0 var(--line-strong); margin-bottom:20px;
+  }
+  header.hero h1{font-size:clamp(26px,5vw,38px); margin:0 0 12px;}
+  header.hero p{color:var(--ink-dim); font-size:14.5px; max-width:520px; margin:0 auto;}
+
+  /* ===== AXIS TABS ===== */
+  .axis-nav{
+    display:flex; gap:8px; flex-wrap:wrap; justify-content:center;
+    padding:18px 0 8px; position:sticky; top:0; background:var(--bg); z-index:20;
+  }
+  .axis-btn{
+    font-family:'Baloo Bhaijaan 2'; font-size:14px; font-weight:600; cursor:pointer;
+    padding:10px 16px; border-radius:14px; border:2px solid var(--line-strong);
+    background:var(--surface); color:var(--ink-dim); transition:all .15s ease;
+    display:flex; align-items:center; gap:8px;
+  }
+  .axis-btn .count{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; background:var(--bg); border-radius:999px;
+    padding:2px 7px; color:var(--ink-faint);
+  }
+  .axis-btn.active{color:#fff; border-color:transparent;}
+  .axis-btn[data-axis="math"].active{background:var(--math); box-shadow:0 4px 0 var(--math-shade);}
+  .axis-btn[data-axis="gk"].active{background:var(--gk); box-shadow:0 4px 0 var(--gk-shade);}
+  .axis-btn[data-axis="cs"].active{background:var(--cs); box-shadow:0 4px 0 var(--cs-shade);}
+  .axis-btn[data-axis="edu"].active{background:var(--edu); box-shadow:0 4px 0 var(--edu-shade);}
+  .axis-btn[data-axis="ar"].active{background:var(--ar); box-shadow:0 4px 0 var(--ar-shade);}
+
+  main{padding:26px 0 70px;}
+  .panel{display:none;}
+  .panel.show{display:block;}
+
+  .quiz-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:28px; padding:30px;
+    box-shadow: 0 18px 0 -8px var(--line), 0 26px 46px -10px rgba(31,41,55,0.12);
+  }
+  .quiz-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-faint);}
+  .quiz-dots{display:flex; gap:5px; flex-wrap:wrap; max-width:260px;}
+  .quiz-dots span{width:7px; height:7px; border-radius:50%; background:var(--line-strong);}
+  .quiz-dots span.done{background:var(--acc, #16A34A);}
+  .quiz-dots span.current{background:var(--acc-cur, #2563EB);}
+
+  .q-prompt{font-size:17px; font-weight:700; margin:0 0 20px; line-height:1.75; font-family:'Baloo Bhaijaan 2';}
+  .q-options{display:grid; gap:11px;}
+  .opt{
+    text-align:right; background:var(--surface); border:2px solid var(--line-strong); color:var(--ink);
+    border-radius:14px; padding:13px 16px; font-size:14.5px; font-family:inherit; font-weight:500; cursor:pointer;
+    box-shadow:0 3px 0 var(--line-strong);
+    transition:transform .1s ease, box-shadow .1s ease, border-color .15s ease, background .15s ease;
+  }
+  .opt:hover:not([disabled]){transform:translateY(-2px);}
+  .opt:active:not([disabled]){transform:translateY(2px); box-shadow:0 1px 0 var(--line-strong);}
+  .opt.correct{border-color:var(--mint); background:#EAF9EF; color:var(--mint-shade); box-shadow:0 3px 0 var(--mint-shade); transform:none;}
+  .opt.wrong{border-color:var(--coral); background:#FDECEC; color:var(--coral-shade); box-shadow:0 3px 0 var(--coral-shade); transform:none;}
+  .opt[disabled]{cursor:default;}
+
+  .feedback{
+    margin-top:18px; padding:14px 16px; border-radius:14px; background:var(--bg);
+    border:1px solid var(--line); font-size:13.5px; color:var(--ink-dim); display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback b{color:var(--ink);}
+
+  .quiz-actions{display:flex; justify-content:space-between; align-items:center; margin-top:24px;}
+  .btn{
+    font-family:'Baloo Bhaijaan 2'; font-size:14.5px; font-weight:600; padding:11px 20px; border-radius:12px;
+    border:2px solid var(--line-strong); background:var(--surface); color:var(--ink); cursor:pointer;
+    box-shadow:0 4px 0 var(--line-strong); transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--line-strong);}
+  .btn.primary{color:#fff; border-color:transparent;}
+  .btn[disabled]{opacity:0.4; cursor:not-allowed; transform:none;}
+
+  .score-view{text-align:center; padding:16px 0;}
+  .score-num{font-family:'Baloo Bhaijaan 2'; font-size:52px;}
+  .score-label{color:var(--ink-dim); font-size:14px; margin-top:6px;}
+
+  footer{padding:30px 0 60px; text-align:center; font-size:12px; color:var(--ink-faint);}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">مسابقة المعلم المساعد · تخصص رياضيات</div>
+    <h1>اختبار إلكتروني بالمحاور</h1>
+    <p>٣٧ سؤالاً موزعة على خمسة محاور: رياضيات، معلومات عامة، حاسب آلي، تربوي، ولغة عربية. اختر المحور وابدأ.</p>
+  </div>
+</header>
+
+<nav class="axis-nav wrap" id="axis-nav"></nav>
+
+<main class="wrap">
+  <div class="panel" id="panel-math"><div class="quiz-card" id="quiz-math"></div></div>
+  <div class="panel" id="panel-gk"><div class="quiz-card" id="quiz-gk"></div></div>
+  <div class="panel" id="panel-cs"><div class="quiz-card" id="quiz-cs"></div></div>
+  <div class="panel" id="panel-edu"><div class="quiz-card" id="quiz-edu"></div></div>
+  <div class="panel" id="panel-ar"><div class="quiz-card" id="quiz-ar"></div></div>
+</main>
+
+<footer>اختبار تدريبي غير رسمي مُعدّ لمراجعة مادتي التخصص (رياضيات) والثقافة العامة لمسابقة المعلم المساعد.</footer>
+
+<script>
+const AXES = {
+  math: {label:'رياضيات', color:'--math', shade:'--math-shade',
+    questions:[
+      {q:'عدد الأعداد الأولية المحصورة بين 1 و30؟', opts:['8','9','10','11'], correct:2,
+       exp:'الأعداد الأولية بين 1 و30 هي: 2،3،5،7،11،13،17،19،23،29 = 10 أعداد.'},
+      {q:'كم عدداً مربعاً كاملاً من 1 إلى 100 (شاملاً الطرفين)؟', opts:['8','9','10','11'], correct:2,
+       exp:'المربعات الكاملة: 1،4،9،16،25،36،49،64،81،100 = 10 أعداد.'},
+      {q:'كم عدداً مكعباً كاملاً من 1 إلى 100؟', opts:['3','4','5','6'], correct:1,
+       exp:'المكعبات الكاملة: 1،8،27،64 = 4 أعداد (لأن 5³=125 أكبر من 100).'},
+      {q:'الوسيط لمجموعة القيم: 25، 23، 17، 13، 15، 11، 19', opts:['15','17','19','23'], correct:1,
+       exp:'بعد الترتيب: 11،13،15،17،19،23،25 — القيمة الوسطى (الرابعة من سبعة) هي 17.'},
+      {q:'إذا كان a=7، b=5، c=3 فما قيمة a²+b²-ac-bc+c²؟', opts:['41','45','47','51'], correct:2,
+       exp:'49+25-21-15+9 = 47.'},
+      {q:'أي مما يلي يمثل حدوداً متشابهة (نفس المتغير ونفس الأس)؟', opts:['7x و 9x','3x و 4y','x² و x','2x و 2x²'], correct:0,
+       exp:'الحدود المتشابهة لها نفس المتغير والأس بصرف النظر عن المعامل، مثل 7x و9x.'},
+      {q:'ما الفرق بين قيمة الرقم 5 في العدد 523 والرقم 7 في العدد 271؟', opts:['420','430','440','450'], correct:1,
+       exp:'قيمة 5 في 523 (خانة المئات) = 500، وقيمة 7 في 271 (خانة العشرات) = 70. الفرق = 500-70 = 430.'},
+      {q:'عدد محاور التماثل في متوازي الأضلاع العام (غير المستطيل أو المعين)؟', opts:['0','1','2','4'], correct:0,
+       exp:'متوازي الأضلاع العام ليس له أي محور تماثل.'},
+      {q:'مجموع قياسات الزوايا المتجمعة حول نقطة واحدة يساوي؟', opts:['180°','270°','360°','300°'], correct:2,
+       exp:'الزوايا المتجمعة حول نقطة تكوّن دورة كاملة = 360°.'},
+      {q:'عددان مجموعهما 10، والفرق بين مربعيهما 40. فما العددان؟', opts:['6 و 4','7 و 3','8 و 2','5 و 5'], correct:1,
+       exp:'بما أن a²-b²=(a-b)(a+b)، فإن (a-b)×10=40 ⇒ a-b=4. بحل a+b=10 وa-b=4 نحصل على a=7، b=3.'},
+      {q:'حافلة بها عدد من الركاب، نزل منهم 10 وركب 4، ثم نزل نصف الموجودين وركب 12 فأصبح العدد 24. كم عدد الركاب في البداية؟', opts:['26','28','30','32'], correct:2,
+       exp:'بعد أول تغيير يصبح العدد س-6. نزل نصفهم فتبقى (س-6)/2، ثم +12=24 ⇒ (س-6)/2=12 ⇒ س=30.'},
+      {q:'عند إلقاء حجر نرد مرتين متتاليتين، ما احتمال أن يكون مجموع الرقمين أقل من أو يساوي 4؟', opts:['1/12','1/6','1/9','1/4'], correct:1,
+       exp:'النواتج التي مجموعها ≤4 هي 6 من أصل 36 ناتجاً ممكناً: (1،1)(1،2)(2،1)(1،3)(3،1)(2،2) ⇒ 6/36 = 1/6.'},
+      {q:'باسم وأمجد وأيمن أصدقاء، وُلد أمجد قبل باسم بعامين، ووُلد باسم قبل أيمن بست سنوات. إذا كان مجموع أعمارهم 89 عاماً، فكم عمر أيمن؟', opts:['21','23','25','27'], correct:2,
+       exp:'بفرض عمر باسم = ب: عمر أمجد = ب+2، وعمر أيمن = ب-6. المجموع 3ب-4=89 ⇒ ب=31، فعمر أيمن = 31-6 = 25.'},
+      {q:'مثلث متساوي الأضلاع طول ضلعه 12، حُوّل إلى مربع له نفس المحيط. ما مساحة المربع؟', opts:['64','72','81','90'], correct:2,
+       exp:'محيط المثلث = 36، فضلع المربع = 36÷4 = 9، ومساحته = 9²= 81.'},
+      {q:'ثلاثة أشخاص يدورون حول ملعب، الأول يكمل لفة كل 4 دقائق، والثاني كل 5 دقائق، والثالث كل 6 دقائق. بعد كم دقيقة سيتقابلون معاً عند نقطة البداية؟', opts:['30','40','50','60'], correct:3,
+       exp:'يتقابلون عند المضاعف المشترك الأصغر للأعداد 4، 5، 6 وهو 60.'},
+      {q:'الوسط الحسابي لأعمار 5 طلاب = 46، والوسط الحسابي لأول 4 منهم = 45. فما عمر الطالب الخامس؟', opts:['44','48','50','52'], correct:2,
+       exp:'مجموع أعمار الخمسة = 46×5=230، ومجموع الأربعة = 45×4=180، فعمر الخامس = 230-180 = 50.'},
+      {q:'أي مجموعات الأضلاع التالية يمكن أن تكوّن مثلثاً؟', opts:['1، 2، 3','2، 3، 7','3، 4، 5','4، 4، 9'], correct:2,
+       exp:'يجب أن يكون مجموع أي ضلعين أكبر من الضلع الثالث، وهذا يتحقق فقط في 3، 4، 5.'},
+      {q:'عدد الأعداد الأولية المحصورة بين 1 و40؟', opts:['10','11','12','13'], correct:2,
+       exp:'الأعداد الأولية بين 1 و40: 2،3،5،7،11،13،17،19،23،29،31،37 = 12 عدداً.'},
+      {q:'كم عدداً مربعاً كاملاً من 1 إلى 150؟', opts:['10','11','12','13'], correct:2,
+       exp:'المربعات الكاملة: 1،4،9،...،144 (12²=144≤150، أما 13²=169 فأكبر من 150) = 12 عدداً.'},
+      {q:'كم عدداً مكعباً كاملاً من 1 إلى 200؟', opts:['3','4','5','6'], correct:2,
+       exp:'المكعبات الكاملة: 1،8،27،64،125 = 5 أعداد (لأن 6³=216 أكبر من 200).'},
+      {q:'الوسيط لمجموعة القيم: 30، 28، 22، 18، 20، 16، 24', opts:['20','22','24','28'], correct:1,
+       exp:'بعد الترتيب: 16،18،20،22،24،28،30 — القيمة الوسطى (الرابعة من سبعة) هي 22.'},
+      {q:'إذا كان a=8، b=6، c=4 فما قيمة a²+b²-ac-bc+c²؟', opts:['52','56','60','64'], correct:2,
+       exp:'64+36-32-24+16 = 60.'},
+      {q:'أي مما يلي يمثل حدوداً متشابهة (نفس المتغير ونفس الأس)؟', opts:['8y و 11y','4x و 5z','x² و x','3a و 3a²'], correct:0,
+       exp:'الحدود المتشابهة لها نفس المتغير والأس بصرف النظر عن المعامل، مثل 8y و11y.'},
+      {q:'ما الفرق بين قيمة الرقم 6 في العدد 634 والرقم 8 في العدد 382؟', opts:['500','510','520','530'], correct:2,
+       exp:'قيمة 6 في 634 (خانة المئات) = 600، وقيمة 8 في 382 (خانة العشرات) = 80. الفرق = 600-80 = 520.'},
+      {q:'عدد محاور التماثل في المستطيل (غير المربع)؟', opts:['0','1','2','4'], correct:2,
+       exp:'للمستطيل غير المربع محورا تماثل، يمران بمنتصفي كل ضلعين متقابلين.'},
+      {q:'عددان مجموعهما 14، والفرق بين مربعيهما 56. فما العددان؟', opts:['8 و 6','9 و 5','10 و 4','7 و 7'], correct:1,
+       exp:'بما أن a²-b²=(a-b)(a+b)، فإن (a-b)×14=56 ⇒ a-b=4. بحل a+b=14 وa-b=4 نحصل على a=9، b=5.'},
+      {q:'حافلة بها عدد من الركاب، نزل منهم 10 وركب 6، ثم نزل نصف الموجودين وركب 8 فأصبح العدد 20. كم عدد الركاب في البداية؟', opts:['24','26','28','30'], correct:2,
+       exp:'بعد أول تغيير يصبح العدد س-4. نزل نصفهم فتبقى (س-4)/2، ثم +8=20 ⇒ (س-4)/2=12 ⇒ س=28.'},
+      {q:'عند إلقاء حجر نرد مرتين متتاليتين، ما احتمال أن يكون مجموع الرقمين أقل من أو يساوي 5؟', opts:['1/6','5/18','1/9','2/9'], correct:1,
+       exp:'النواتج التي مجموعها ≤5 هي 10 من أصل 36 ناتجاً ممكناً (مجموع 2:1 ناتج، 3:2، 4:3، 5:4) ⇒ 10/36 = 5/18.'},
+      {q:'وُلد أحمد قبل سامي بثلاث سنوات، ووُلد سامي قبل كريم بست سنوات. إذا كان مجموع أعمارهم 90 عاماً، فكم عمر كريم؟', opts:['22','25','28','31'], correct:1,
+       exp:'بفرض عمر سامي = س: عمر أحمد = س+3، وعمر كريم = س-6. المجموع 3س-3=90 ⇒ س=31، فعمر كريم = 31-6 = 25.'},
+      {q:'مثلث متساوي الأضلاع طول ضلعه 16، حُوّل إلى مربع له نفس المحيط. ما مساحة المربع؟', opts:['121','132','144','156'], correct:2,
+       exp:'محيط المثلث = 48، فضلع المربع = 48÷4 = 12، ومساحته = 12² = 144.'},
+      {q:'ثلاثة أشخاص يدورون حول ملعب، الأول يكمل لفة كل 6 دقائق، والثاني كل 8 دقائق، والثالث كل 12 دقيقة. بعد كم دقيقة سيتقابلون معاً عند نقطة البداية؟', opts:['18','20','24','30'], correct:2,
+       exp:'يتقابلون عند المضاعف المشترك الأصغر للأعداد 6، 8، 12 وهو 24.'},
+      {q:'الوسط الحسابي لأعمار 6 طلاب = 50، والوسط الحسابي لأول 5 منهم = 48. فما عمر الطالب السادس؟', opts:['54','58','60','64'], correct:2,
+       exp:'مجموع أعمار الستة = 50×6=300، ومجموع الخمسة = 48×5=240، فعمر السادس = 300-240 = 60.'},
+      {q:'أي مجموعات الأضلاع التالية لا يمكن أن تكوّن مثلثاً؟', opts:['7، 8، 9','4، 5، 6','5، 6، 10','2، 2، 5'], correct:3,
+       exp:'يجب أن يكون مجموع أي ضلعين أكبر من الثالث، وهذا غير متحقق في 2، 2، 5 لأن 2+2=4 أقل من 5.'},
+      {q:'كان مبلغ 400 جنيه ثم زاد إلى 500 جنيه، فما نسبة الزيادة؟', opts:['20%','25%','30%','15%'], correct:1,
+       exp:'مقدار الزيادة = 500-400=100، ونسبة الزيادة = (100÷400)×100 = 25%.'},
+      {q:'وزّع أب مبلغ 2250 جنيهاً على أبنائه الثلاثة: أخذ الأول الثلث، ووُزّع الباقي بنسبة 2 إلى 3 بين الثاني والثالث. فما أصغر نصيب من الباقي؟', opts:['500','600','700','900'], correct:1,
+       exp:'نصيب الأول = 2250÷3 = 750. الباقي = 1500 يُقسَّم بنسبة 2:3، فكل جزء = 1500÷5 = 300، فيكون النصيبان 600 و900. أصغرهما = 600.'},
+      {q:'ما متوسط الأعداد التي تقبل القسمة على 3 من 1 إلى 30؟', opts:['15','15.5','16','16.5'], correct:3,
+       exp:'الأعداد هي 3، 6، ...، 30 (10 أعداد)، ومتوسطها = (3+30)÷2 = 16.5.'},
+      {q:'عامل يزرع 3 قراريط في ساعتين، وآخر يزرع 5 قراريط في أربع ساعات. كم قيراطاً يمكن أن يزرعاه معاً في 4 ساعات؟', opts:['9','10','11','12'], correct:2,
+       exp:'معدل الأول = 3÷2=1.5 قيراط/ساعة، ومعدل الثاني = 5÷4=1.25 قيراط/ساعة. المعدل المشترك = 2.75 قيراط/ساعة، وفي 4 ساعات = 11 قيراطاً.'},
+    ]},
+  gk: {label:'معلومات عامة', color:'--gk', shade:'--gk-shade',
+    questions:[
+      {q:'كم عدد الأصفار في رقم المليار (1,000,000,000)؟', opts:['6','7','8','9'], correct:3,
+       exp:'المليار = 10⁹، أي أن العدد 1 يتبعه 9 أصفار.'},
+      {q:'تولى المستشار عدلي منصور رئاسة مصر بصفة مؤقتة في عام؟', opts:['2011','2012','2013','2014'], correct:2,
+       exp:'تولى عدلي منصور الرئاسة المؤقتة في يوليو 2013.'},
+      {q:'تشتهر محافظة كفر الشيخ بظاهرة طبيعية تُعرف باسم؟', opts:['الرمال الذهبية','الرمال السوداء','الكثبان الحمراء','الشعاب المرجانية'], correct:1,
+       exp:'توجد ظاهرة الرمال السوداء على سواحل محافظة كفر الشيخ (منطقة بلطيم).'},
+      {q:'يقع المتحف المصري الكبير في محافظة؟', opts:['القاهرة','الجيزة','الأقصر','الإسكندرية'], correct:1,
+       exp:'يقع المتحف المصري الكبير بالقرب من أهرامات الجيزة.'},
+      {q:'العلم الذي يهتم بدراسة الأرض وتكوينها وطبقاتها يُعرف باسم؟', opts:['الجيولوجيا','الفلك','الأحياء','الكيمياء'], correct:0,
+       exp:'الجيولوجيا هو العلم الذي يدرس الأرض وتكوينها وطبقاتها والمعادن المستخرجة منها.'},
+      {q:'أي مواد الدستور المصري (2014) تنص على التزام الدولة بتوفير السكن الملائم للمواطنين؟', opts:['المادة 68','المادة 78','المادة 88','المادة 98'], correct:1,
+       exp:'المادة 78 من الدستور المصري 2014 تنص على أن الدولة تكفل للمواطنين الحق في المسكن الملائم والآمن والصحي، وتلتزم بوضع خطة وطنية للإسكان.'},
+    ]},
+  cs: {label:'حاسب آلي', color:'--cs', shade:'--cs-shade',
+    questions:[
+      {q:'أي الأجهزة التالية يُعد جهاز إدخال وإخراج في آن واحد؟', opts:['لوحة المفاتيح','شاشة اللمس','الطابعة','الماسح الضوئي'], correct:1,
+       exp:'شاشة اللمس تستقبل إدخال المستخدم (باللمس) وتعرض إخراجاً (صورة) في نفس الوقت.'},
+      {q:'أي مما يلي ليس جهاز إخراج؟', opts:['السماعات','لوحة المفاتيح','الطابعة','الشاشة'], correct:1,
+       exp:'لوحة المفاتيح جهاز إدخال، بينما البقية أجهزة إخراج.'},
+      {q:'في برنامج إكسيل، يُطلق على الملف بالكامل اسم؟', opts:['ورقة عمل','مصنف','خلية','جدول'], correct:1,
+       exp:'ملف إكسيل بالكامل يسمى "مصنف" (Workbook) ويحتوي على أوراق عمل متعددة.'},
+      {q:'أي البرامج التالية يُستخدم أساساً لمعالجة النصوص؟', opts:['Excel','PowerPoint','Word','Access'], correct:2,
+       exp:'Word هو برنامج معالجة النصوص ضمن حزمة Microsoft Office.'},
+      {q:'أصغر وحدة لتخزين البيانات في جدول البيانات (مثل إكسيل) تسمى؟', opts:['عمود','صف','خلية','ورقة'], correct:2,
+       exp:'الخلية هي أصغر وحدة في جدول البيانات، وتنتج من تقاطع عمود مع صف.'},
+      {q:'تُستخدم دالة IF في برنامج إكسيل من أجل؟', opts:['إجراء عمليات الجمع فقط','اختبار شرط معين وإرجاع قيمة عند تحققه وأخرى عند عدم تحققه','ترتيب البيانات تصاعدياً','دمج عدة خلايا في خلية واحدة'], correct:1,
+       exp:'دالة IF دالة شرطية: تختبر شرطاً معيناً، وتُرجع قيمة إذا كان الشرط صحيحاً، وقيمة أخرى إذا كان خاطئاً.'},
+      {q:'الذاكرة الرئيسية (Main Memory) في جهاز الحاسب هي؟', opts:['القرص الصلب (Hard Disk)','الذاكرة العشوائية (RAM)','وحدة المعالجة المركزية (CPU)','الفلاش ميموري'], correct:1,
+       exp:'الذاكرة الرئيسية التي يستخدمها الحاسب أثناء التشغيل لتخزين البيانات والبرامج قيد الاستخدام هي الذاكرة العشوائية RAM.'},
+      {q:'المصطلح الإنجليزي الذي يدل على "الفرز والترتيب" في برامج الجداول الإلكترونية هو؟', opts:['Sort','Filter','Format','Merge'], correct:0,
+       exp:'Sort هو المصطلح الإنجليزي المستخدم لعملية فرز وترتيب البيانات تصاعدياً أو تنازلياً.'},
+      {q:'المصطلح الإنجليزي المقابل لـ "شاشة اللمس" هو؟', opts:['Touch Screen','Touch Pad','Screen Saver','Touch Bar'], correct:0,
+       exp:'Touch Screen هو المصطلح الإنجليزي لشاشة اللمس، وهي جهاز إدخال وإخراج في آن واحد.'},
+      {q:'أي امتدادات الروابط (النطاقات) التالية يدل غالباً على موقع تعليمي؟', opts:['.com','.edu','.gov','.org'], correct:1,
+       exp:'الامتداد .edu (اختصار Education) يُستخدم غالباً للمواقع والمؤسسات التعليمية والجامعات.'},
+      {q:'أي مما يلي يصلح أن يكون عنوان بريد إلكتروني صحيحاً؟', opts:['ahmed@gmail.com','ahmed.gmail.com','ahmed#gmail','ahmed gmail com'], correct:0,
+       exp:'عنوان البريد الإلكتروني الصحيح يجب أن يحتوي على الرمز @ يفصل بين اسم المستخدم واسم النطاق، مثل ahmed@gmail.com.'},
+      {q:'عدد الشرائح في عرض بوربوينت يمكن أن يزيد عن 30 شريحة. (صح أم خطأ)', opts:['صح','خطأ'], correct:0,
+       exp:'لا يوجد حد أقصى عملي لعدد الشرائح في عرض بوربوينت، فيمكن أن يحتوي العرض على أي عدد من الشرائح حسب الحاجة.'},
+    ]},
+  edu: {label:'تربوي', color:'--edu', shade:'--edu-shade',
+    questions:[
+      {q:'نظرية "عقدة أوديب" ترتبط بصاحب نظرية؟', opts:['بياجيه','فرويد','إريكسون','سكينر'], correct:1,
+       exp:'عقدة أوديب من مفاهيم سيجموند فرويد ضمن نظرية التحليل النفسي.'},
+      {q:'اشتهر عالم النفس إريك إريكسون بنظرية؟', opts:['النمو المعرفي','النمو النفسي الاجتماعي','الاشتراط الإجرائي','التعلم بالملاحظة'], correct:1,
+       exp:'قدّم إريكسون نظرية مراحل النمو النفسي الاجتماعي الثماني.'},
+      {q:'"جدول المواصفات" في بناء الاختبارات يُستخدم من أجل؟', opts:['تصحيح الإجابات فقط','توزيع الأسئلة على الأهداف والمحتوى بشكل متوازن','حساب الدرجات النهائية','تحديد زمن الاختبار فقط'], correct:1,
+       exp:'جدول المواصفات أداة تخطيط تضمن توزيع أسئلة الاختبار على الأهداف ومستويات المحتوى بتوازن.'},
+      {q:'أي مراحل النمو التالية تأتي مباشرة بعد مرحلة المراهقة المتأخرة؟', opts:['الطفولة المتأخرة','مرحلة الرشد','المراهقة المبكرة','الطفولة المبكرة'], correct:1,
+       exp:'يلي مرحلة المراهقة المتأخرة مباشرة مرحلة الرشد.'},
+      {q:'عند مواجهة موقف تربوي تبدو فيه أكثر من إجابة صحيحة جزئياً، يجب على المعلم اختيار؟', opts:['أول إجابة يقرؤها','أقصر إجابة','الإجابة الأقرب لتحقيق المبدأ التربوي السليم ومصلحة الطالب','إجابة عشوائية'], correct:2,
+       exp:'في المواقف التربوية يُطلب اختيار الإجابة الأقرب للمبدأ التربوي السليم ومصلحة الطالب، وليس أي إجابة صحيحة جزئياً.'},
+      {q:'يهدف الإرشاد النفسي بشكل أساسي إلى؟', opts:['معاقبة الطالب على أخطائه','مساعدة الفرد على فهم نفسه واتخاذ القرارات وحل مشكلاته','حفظ المناهج الدراسية','تقييم أداء المعلم فقط'], correct:1,
+       exp:'الإرشاد النفسي عملية مساعدة الفرد على فهم ذاته وإمكاناته واتخاذ قراراته وحل مشكلاته بنفسه.'},
+      {q:'تتميز الأسئلة المقالية (الإنشائية) بأنها؟', opts:['تقيس القدرة على التنظيم والتعبير وتنظيم الأفكار','سهلة التصحيح وموضوعية تماماً','تصلح لتغطية محتوى كبير في وقت قصير','لا تحتاج إلى وقت في التصحيح'], correct:0,
+       exp:'الأسئلة المقالية تتيح للطالب التعبير الحر وتنظيم أفكاره وإظهار قدرته على التحليل والربط، لكنها تستغرق وقتاً أطول في التصحيح وتصحيحها أقل موضوعية من الأسئلة الموضوعية.'},
+      {q:'حسب نظرية إريكسون للنمو النفسي الاجتماعي، مرحلة "الثقة مقابل عدم الثقة" تقابل مرحلة؟', opts:['الرضاعة (المهد)','الطفولة المبكرة','المراهقة','الرشد'], correct:0,
+       exp:'مرحلة الثقة مقابل عدم الثقة هي أولى مراحل إريكسون الثماني، وتحدث في مرحلة الرضاعة (من الميلاد حتى نحو 18 شهراً).'},
+      {q:'يحتاج .......... من المعلم معاملة خاصة تراعي الفروق الفردية؟', opts:['جميع الطلاب','الطالب المتأخر دراسياً فقط','الطالب المتفوق فقط','الطالب ذو صعوبات التعلم فقط'], correct:0,
+       exp:'مبدأ مراعاة الفروق الفردية يقضي بأن كل طالب (المتفوق والمتأخر والعادي) يحتاج معاملة ومتابعة خاصة تناسب مستواه واحتياجاته.'},
+      {q:'إذا فشل معظم الطلاب في حل سؤال معين بالاختبار، فإن هذا يدل على أن معامل صعوبة السؤال؟', opts:['مرتفع، أي أن السؤال سهل','منخفض، أي أن السؤال صعب','معامل تمييز مرتفع','معامل ثبات مرتفع'], correct:1,
+       exp:'معامل الصعوبة = نسبة الإجابات الصحيحة على السؤال. فإذا فشل معظم الطلاب تكون هذه النسبة منخفضة، أي أن السؤال صعب.'},
+      {q:'يجب أن يُصاغ الهدف السلوكي بفعل؟', opts:['فعل منفي','فعل مضارع إجرائي قابل للقياس','فعل أمر','فعل ماضٍ'], correct:1,
+       exp:'تتم صياغة الهدف السلوكي بفعل مضارع إجرائي يصف سلوكاً قابلاً للملاحظة والقياس، مثل "أن يذكر الطالب" أو "أن يحسب الطالب".'},
+      {q:'الطفل القادر على توظيف عناصر الطبيعة كالصخور والأزهار في تعلمه يتمتع بذكاء؟', opts:['الذكاء المنطقي الرياضي','الذكاء الطبيعي (الفطري)','الذكاء الموسيقي','الذكاء الجسمي الحركي'], correct:1,
+       exp:'الذكاء الطبيعي (Naturalistic Intelligence) ضمن نظرية الذكاءات المتعددة لجاردنر هو القدرة على التمييز والتعامل مع عناصر البيئة الطبيعية كالنباتات والحيوانات والصخور.'},
+      {q:'حسب نظرية بياجيه، مرحلة "ما قبل العمليات" التي يزيد فيها الإدراك لدى الطفل تمتد تقريباً من سن؟', opts:['2 إلى 7 سنوات','4 إلى 6 سنوات','7 إلى 11 سنة','11 سنة فأكثر'], correct:0,
+       exp:'مرحلة ما قبل العمليات عند بياجيه تمتد تقريباً من سن 2 إلى 7 سنوات، ويقع سن 4-6 المذكور في منتصف هذه المرحلة.'},
+      {q:'أي مما يلي لا يُعتبر من أنواع التقويم التربوي؟', opts:['التقويم التكويني (البنائي)','التقويم التشخيصي','التقويم الختامي (النهائي)','التقويم الاقتصادي'], correct:3,
+       exp:'أنواع التقويم التربوي المعروفة هي: القبلي/التمهيدي، التكويني/البنائي، التشخيصي، والختامي/النهائي. أما "التقويم الاقتصادي" فليس من أنواع التقويم التربوي.'},
+    ]},
+  ar: {label:'لغة عربية', color:'--ar', shade:'--ar-shade',
+    questions:[
+      {q:'تتكون الجملة الفعلية أساساً من؟', opts:['مبتدأ وخبر','فعل وفاعل','حرف جر ومجرور','اسم وصفة'], correct:1,
+       exp:'ركنا الجملة الفعلية الأساسيان هما الفعل والفاعل، ويُضاف المفعول به إذا كان الفعل متعدياً.'},
+      {q:'"كان وأخواتها" تعمل في الجملة الاسمية على أن؟', opts:['ترفع الاسم وتنصب الخبر','تنصب الاسم وترفع الخبر','ترفع الاسم والخبر معاً','تنصب الاسم والخبر معاً'], correct:0,
+       exp:'كان وأخواتها ترفع المبتدأ (ويُسمى اسمها) وتنصب الخبر (ويُسمى خبرها).'},
+      {q:'الفعل المضارع يُجزم بحذف حرف العلة عندما يكون؟', opts:['صحيح الآخر','معتل الآخر','مبنياً للمجهول','من الأفعال الخمسة'], correct:1,
+       exp:'الفعل المضارع المعتل الآخر (مثل يدعو، يرمي، يسعى) يُجزم بحذف حرف العلة من آخره.'},
+      {q:'كلمة مثل "كتابٍ" في جملة يسبقها حرف جر ولم تُعرَّف، يكون التنوين فيها؟', opts:['تنوين فتح','تنوين ضم','تنوين كسر','بدون تنوين'], correct:2,
+       exp:'الاسم المجرور بحرف الجر ينوَّن بالكسر (تنوين كسر) في حالة عدم التعريف.'},
+      {q:'الفعل المضارع الذي يقع بعد أداة نصب مثل "أن"، يكون إعرابه؟', opts:['مرفوعاً','منصوباً','مجزوماً','مبنياً'], correct:1,
+       exp:'أدوات النصب مثل "أن، لن، كي" تنصب الفعل المضارع الذي يليها.'},
+    ]},
+};
+
+const nav = document.getElementById('axis-nav');
+const order = ['math','gk','cs','edu','ar'];
+order.forEach(key=>{
+  const btn = document.createElement('button');
+  btn.className = 'axis-btn';
+  btn.dataset.axis = key;
+  btn.innerHTML = `${AXES[key].label} <span class="count">${AXES[key].questions.length}</span>`;
+  btn.addEventListener('click', ()=> switchAxis(key));
+  nav.appendChild(btn);
+});
+
+const state = {};
+order.forEach(key=>{ state[key] = {qi:0, score:0, answered:false}; });
+
+function switchAxis(key){
+  document.querySelectorAll('.axis-btn').forEach(b=>b.classList.toggle('active', b.dataset.axis===key));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  document.getElementById('panel-'+key).classList.add('show');
+  renderQuiz(key);
+}
+
+function renderQuiz(key){
+  const axis = AXES[key];
+  const s = state[key];
+  const card = document.getElementById('quiz-'+key);
+  card.style.setProperty('--acc', `var(${axis.color})`);
+  card.style.setProperty('--acc-cur', `var(${axis.color})`);
+
+  if(s.qi >= axis.questions.length){ renderScore(key); return; }
+  s.answered = false;
+  const item = axis.questions[s.qi];
+  card.innerHTML = `
+    <div class="quiz-top">
+      <span>سؤال ${s.qi+1} من ${axis.questions.length} — ${axis.label}</span>
+      <div class="quiz-dots">${axis.questions.map((_,i)=>`<span class="${i<s.qi?'done':i===s.qi?'current':''}"></span>`).join('')}</div>
+    </div>
+    <p class="q-prompt">${item.q}</p>
+    <div class="q-options">
+      ${item.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}
+    </div>
+    <div class="feedback" id="fb-${key}"></div>
+    <div class="quiz-actions">
+      <button class="btn" id="restart-${key}">إعادة المحور</button>
+      <button class="btn primary" id="next-${key}" disabled style="background:var(${axis.color}); border-color:var(${axis.shade}); box-shadow:0 4px 0 var(${axis.shade});">التالي</button>
+    </div>
+  `;
+  card.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(s.answered) return;
+      s.answered = true;
+      const i = Number(btn.dataset.i);
+      const correct = item.correct;
+      card.querySelectorAll('.opt').forEach(b=>b.setAttribute('disabled','true'));
+      if(i===correct){ btn.classList.add('correct'); s.score++; }
+      else{ btn.classList.add('wrong'); card.querySelector(`.opt[data-i="${correct}"]`).classList.add('correct'); }
+      const fb = document.getElementById('fb-'+key);
+      fb.innerHTML = `<b>${i===correct?'إجابة صح!':'مش قصادها.'}</b><br>${item.exp}`;
+      fb.classList.add('show');
+      document.getElementById('next-'+key).removeAttribute('disabled');
+    });
+  });
+  document.getElementById('next-'+key).addEventListener('click', ()=>{ s.qi++; renderQuiz(key); });
+  document.getElementById('restart-'+key).addEventListener('click', ()=>{ s.qi=0; s.score=0; renderQuiz(key); });
+}
+
+function renderScore(key){
+  const axis = AXES[key];
+  const s = state[key];
+  const card = document.getElementById('quiz-'+key);
+  card.innerHTML = `
+    <div class="score-view">
+      <div class="score-num" style="color:var(${axis.color});">${s.score}/${axis.questions.length}</div>
+      <div class="score-label">${s.score===axis.questions.length ? 'ممتاز، محور '+axis.label+' مضبوط!' : 'جرّب تاني عشان تثبّت محور '+axis.label+'.'}</div>
+      <div class="quiz-actions" style="justify-content:center; margin-top:24px;">
+        <button class="btn primary" id="restart2-${key}" style="background:var(${axis.color}); border-color:var(${axis.shade}); box-shadow:0 4px 0 var(${axis.shade});">إعادة المحور</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('restart2-'+key).addEventListener('click', ()=>{ s.qi=0; s.score=0; renderQuiz(key); });
+}
+
+switchAxis('math');
+</script>
+</body>
+</html>
